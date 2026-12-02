@@ -1,13 +1,13 @@
 # HAND PHYSICS LAB — MOBILE VR
 
-Beta 0.1 de um laboratório 3D de física para celular Android e VR Box.
+Beta 0.2: laboratório 3D experimental para Android e VR Box.
 
-## Recursos
-- Cena 3D com mesa e objetos físicos interativos.
-- Rastreamento de até duas mãos pela câmera traseira usando MediaPipe Hands.
-- Pinça entre polegar e indicador para agarrar e soltar objetos.
-- Modo VR com tela dividida em duas lentes e orientação pelo giroscópio.
-- Botões para adicionar cubos, bolas, caixas e cones.
+## Controles
+- **Câmera:** inicie a câmera traseira e permita o acesso no navegador.
+- **Mãos:** aponte o indicador para os objetos; una polegar e indicador para agarrar e solte para lançar.
+- **Giroscópio:** toque em **Ativar giroscópio** e autorize o sensor quando o navegador pedir.
+- **VR Box:** entre em **Modo VR** para dividir a imagem em duas vistas. Ative o giroscópio antes de encaixar o telefone.
+- **Objetos:** adicione cubos, bolas, caixas e cones pelos botões inferiores.
 
 ## Publicar no GitHub Pages
 1. Abra **Settings** do repositório.
@@ -16,4 +16,4 @@ Beta 0.1 de um laboratório 3D de física para celular Android e VR Box.
 4. Selecione a branch **main** e a pasta **/ (root)** e salve.
 5. Aguarde a publicação. O endereço será https://priscilacameroreserva-droid.github.io/HAND-PHYSICS-LAB/.
 
-Abra o site pelo Chrome em HTTPS e permita o acesso à câmera e aos sensores. O rastreamento de mãos depende de boa iluminação e de permissões do navegador.
+Abra pelo Chrome em HTTPS. O rastreamento depende de boa iluminação, conexão para carregar o MediaPipe e permissões da câmera. Esta é uma versão beta experimental: teste primeiro fora do VR Box e pare se sentir tontura ou enjoo.
