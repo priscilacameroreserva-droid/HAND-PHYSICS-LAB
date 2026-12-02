@@ -30,7 +30,7 @@ export async function startHandTracking(video,onHands){
   }
  }
  video.srcObject=stream;video.muted=true;video.playsInline=true;video.autoplay=true;
- video.style.transform='scaleX(-1)';video.style.objectFit='cover';
+ video.style.transform='none';video.style.objectFit='cover';
  try{
   await video.play();
   await loadScript(HANDS_CDN+'/hands.js');
