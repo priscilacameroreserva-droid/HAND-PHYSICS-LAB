@@ -11,5 +11,5 @@
 @media(max-height:430px){.vr-lenses i{height:92vh}}
 
 /* Prévia da câmera para confirmar qual câmera está ativa durante o teste */
-#camera{left:auto;right:12px;bottom:132px;width:112px;height:84px;opacity:.88;z-index:3;object-fit:cover;border:1px solid #3babc7;border-radius:10px;background:#02080d}
+#camera{left:auto;right:12px;bottom:132px;width:112px;height:84px;opacity:.88;z-index:3;object-fit:cover;border:1px solid #3babc7;border-radius:10px;background:#02080d;transform:scaleX(-1)}
 .vr #camera{display:none}
