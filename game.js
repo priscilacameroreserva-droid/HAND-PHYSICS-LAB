@@ -94,7 +94,7 @@ const hands=[makeHand(),makeHand()];
 hands.forEach(h=>h.group.visible=false);
 function screenPointToTable(point){
  // O preview e as coordenadas são espelhados juntos, como num espelho.
- ndc.set((.5-point.x)*2,-(point.y-.5)*2);
+ ndc.set(point.x*2-1,1-point.y*2); // imagem da câmera traseira sem espelhamento
  raycaster.setFromCamera(ndc,camera);
  const target=new THREE.Vector3();
  if(raycaster.ray.intersectPlane(interactionPlane,target))return target;
@@ -229,6 +229,39 @@ async function startCamera(){
   $('#cameraStatus').textContent='CÂMERA TRASEIRA ATIVA';btn.textContent='CÂMERA ATIVA';$('#hint').textContent='Aponte o indicador e faça pinça para pegar os objetos.';
  }catch(err){console.error(err);$('#cameraStatus').textContent='CÂMERA INDISPONÍVEL';$('#hint').textContent='Não abriu a câmera. Confira a permissão e abra pelo link HTTPS do GitHub Pages.';btn.disabled=false;btn.textContent='TENTAR CÂMERA';}
 }
+
+async function activate6DOF(){
+ const btn=$('#sixDofBtn');
+ if(!navigator.xr || !navigator.xr.isSessionSupported){
+  $('#dofStatus').textContent='6DOF: INDISPONÍVEL';
+  $('#hint').textContent='Este navegador não oferece WebXR imersivo. No VR Box, use o giroscópio para rotação da cabeça.';
+  return;
+ }
+ btn.disabled=true;btn.textContent='VERIFICANDO…';
+ try{
+  const supported=await navigator.xr.isSessionSupported('immersive-vr');
+  if(!supported)throw new Error('Este aparelho/navegador não oferece sessão WebXR imersiva.');
+  renderer.xr.enabled=true;
+  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
+  await renderer.xr.setSession(session);
+  $('#dofStatus').textContent='6DOF: WEBXR ATIVO';
+  $('#hint').textContent='WebXR ativo. A posição depende do rastreador espacial compatível do aparelho.';
+  btn.textContent='6DOF ATIVO';
+  session.addEventListener('end',()=>{
+   $('#dofStatus').textContent='6DOF: ENCERRADO';
+   btn.disabled=false;btn.textContent='ATIVAR 6DOF';
+   renderer.xr.enabled=false;
+   $('#hint').textContent='Sessão WebXR encerrada. Você pode continuar no modo VR Box com giroscópio.';
+  },{once:true});
+ }catch(err){
+  console.warn('WebXR/6DOF indisponível:',err);
+  $('#dofStatus').textContent='6DOF: NÃO SUPORTADO';
+  $('#hint').textContent='6DOF real não está disponível neste navegador/aparelho. O giroscópio continua funcionando para rotação.';
+  btn.disabled=false;btn.textContent='ATIVAR 6DOF';
+ }
+}
+$('#sixDofBtn').addEventListener('click',activate6DOF);
+
 $('#cameraBtn').addEventListener('click',startCamera);
 $('#gyroBtn')?.addEventListener('click',enableGyro);
 $('#vrBtn').addEventListener('click',async()=>{
@@ -252,6 +285,7 @@ $('#gyroToggle').onchange=e=>{gyroEnabled=e.target.checked;if(!gyroEnabled){sens
 $('#showHands').onchange=e=>hands.forEach(h=>h.group.visible=handVisible&&e.target.checked);
 
 function render(){
+ if(renderer.xr.isPresenting){ renderer.render(scene,camera); return; }
  applyView();
  const w=innerWidth,h=innerHeight;
  renderer.setScissorTest(false);
@@ -272,6 +306,8 @@ function render(){
  }
 }
 let previous=performance.now();
-function loop(now){const dt=Math.min((now-previous)/1000,.033);previous=now;physics(dt);render();requestAnimationFrame(loop);}
-requestAnimationFrame(loop);
+renderer.setAnimationLoop((now)=>{
+ const dt=Math.min((now-previous)/1000,.033);previous=now;
+ physics(dt);render();
+});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);});
