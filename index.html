@@ -11,8 +11,8 @@
   <div id="stage"></div>
   <div class="vr-lenses" aria-hidden="true"><i></i><i></i></div>
   <div id="hud">
-    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.2</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
-    <div class="hint" id="hint">Ative o giroscópio e a câmera para começar</div>
+    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.3</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
+    <div class="hint" id="hint">Inicie a câmera traseira, ative o giroscópio e teste a pinça</div>
     <div class="toolbar">
       <button class="primary" id="cameraBtn">INICIAR CÂMERA</button>
       <button id="gyroBtn">ATIVAR GIROSCÓPIO</button>
@@ -23,7 +23,7 @@
     <div class="status"><span id="cameraStatus">CÂMERA DESLIGADA</span><span id="gyroStatus">GIROSCÓPIO: DESLIGADO</span><span id="handStatus">MÃOS: —</span></div>
   </div>
   <video id="camera" playsinline muted></video>
-  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos 3D (esqueleto)</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Câmera traseira obrigatória. A mão aparece em linhas e articulações 3D; una polegar e indicador para agarrar. No VR Box, ative o modo VR antes de encaixar o celular.</p></section>
+  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos 3D (esqueleto)</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Câmera traseira. Una polegar e indicador para agarrar; abra a mão para soltar. O modo VR ativa tela cheia, paisagem e duas imagens lado a lado. Teste primeiro sem o headset.</p></section>
   <script type="module" src="game.js"></script>
 </body>
 </html>
