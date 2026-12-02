@@ -10,19 +10,19 @@
 <body>
   <div id="stage"></div>
   <div id="hud">
-    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.1</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
-    <div class="hint" id="hint">Toque em INICIAR CÂMERA para controlar as mãos</div>
+    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.2</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
+    <div class="hint" id="hint">Ative o giroscópio e a câmera para começar</div>
     <div class="toolbar">
       <button class="primary" id="cameraBtn">INICIAR CÂMERA</button>
+      <button id="gyroBtn">ATIVAR GIROSCÓPIO</button>
       <button id="vrBtn">◫ MODO VR</button>
       <button id="resetBtn">↻</button>
     </div>
-    <div class="objectbar"><button data-spawn="box">＋ Cubo</button><button data-spawn="ball">＋ Bola</button><button data-spawn="crate">＋ Caixa</button><button data-spawn="cone">＋ Cone</button></div>
-    <div class="status"><span id="cameraStatus">CÂMERA DESLIGADA</span><span id="handStatus">MÃOS: —</span></div>
+    <div class="objectbar"><button data-spawn="cube">＋ Cubo</button><button data-spawn="sphere">＋ Bola</button><button data-spawn="crate">＋ Caixa</button><button data-spawn="cone">＋ Cone</button></div>
+    <div class="status"><span id="cameraStatus">CÂMERA DESLIGADA</span><span id="gyroStatus">GIROSCÓPIO: DESLIGADO</span><span id="handStatus">MÃOS: —</span></div>
   </div>
   <video id="camera" playsinline muted></video>
-  <canvas id="handDebug"></canvas>
-  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos virtuais</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Permita o acesso à câmera traseira. Faça pinça com o polegar e o indicador para agarrar objetos.</p></section>
+  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos virtuais</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Use a câmera traseira. Aponte o indicador para um objeto e una polegar e indicador para agarrar. No VR Box, ative o modo VR antes de encaixar o celular.</p></section>
   <script type="module" src="game.js"></script>
 </body>
 </html>
