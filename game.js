@@ -71,46 +71,69 @@ function addObject(type='cube', x=(Math.random()-.5)*2.2, z=(Math.random()-.5)*1
 function clearObjects(){for(const o of objects)scene.remove(o.mesh);objects.length=0;held=null;addObject('cube',-.85);addObject('sphere',0);addObject('crate',.85);addObject('cone',1.5,-.35);}
 clearObjects();
 
+const HAND_BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function makeHand(){
- const group=new THREE.Group(), glow=new THREE.MeshStandardMaterial({color:0x9cefff,emissive:0x087caa,emissiveIntensity:.55,metalness:.25,roughness:.25});
- const palm=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),glow);palm.scale.set(.13,.035,.17);group.add(palm);
- const fingers=[];
- for(let i=0;i<5;i++){
-  const length=i===0?.105:.14, finger=new THREE.Group();
-  const a=new THREE.Mesh(new THREE.CapsuleGeometry(.022,length,.7,8),glow);a.rotation.z=i===0?-.8:(i-2)*.12;a.position.y=length*.45;finger.add(a);
-  finger.position.set((i-2)*.052,.005,-.13);group.add(finger);fingers.push(finger);
- }
- const halo=new THREE.Mesh(new THREE.TorusGeometry(.19,.006,8,40),new THREE.MeshBasicMaterial({color:0x4deaff}));
- halo.rotation.x=Math.PI/2;group.add(halo);
- scene.add(group);return {group,fingers};
+ const group=new THREE.Group();
+ const boneMaterial=new THREE.MeshStandardMaterial({color:0x69e8ff,emissive:0x087fbd,emissiveIntensity:1.15,metalness:.18,roughness:.24});
+ const jointMaterial=new THREE.MeshStandardMaterial({color:0xd9fbff,emissive:0x28b9ed,emissiveIntensity:.8,metalness:.12,roughness:.2});
+ const joints=Array.from({length:21},(_,i)=>{
+  const radius=(i===0||[4,8,12,16,20].includes(i))?.027:.021;
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,12,10),jointMaterial);
+  mesh.visible=false;group.add(mesh);return mesh;
+ });
+ const bones=HAND_BONES.map(([a,b])=>{
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.012,.017,1,8,1),boneMaterial);
+  mesh.visible=false;group.add(mesh);return {mesh,a,b};
+ });
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0x19bce9,transparent:true,opacity:.11,side:THREE.DoubleSide}));
+ palm.scale.set(.12,.018,.15);palm.visible=false;group.add(palm);
+ scene.add(group);return {group,joints,bones,palm};
 }
 const hands=[makeHand(),makeHand()];
 hands.forEach(h=>h.group.visible=false);
-
 function screenPointToTable(point){
- // MediaPipe camera coordinates are normalized. Convert the detected fingertip to a camera ray.
- ndc.set((point.x-.5)*2, -(point.y-.5)*2);
+ // O preview e as coordenadas são espelhados juntos, como num espelho.
+ ndc.set((.5-point.x)*2,-(point.y-.5)*2);
  raycaster.setFromCamera(ndc,camera);
  const target=new THREE.Vector3();
- if(raycaster.ray.intersectPlane(interactionPlane,target)) return target;
+ if(raycaster.ray.intersectPlane(interactionPlane,target))return target;
  return null;
 }
-window.onTrackedHands = list => {
+function updateHandSkeleton(visual,data){
+ const positions=[];
+ data.landmarks.forEach((landmark,i)=>{
+  const p=screenPointToTable(landmark);
+  if(!p){visual.joints[i].visible=false;positions[i]=null;return;}
+  p.y=1.14-THREE.MathUtils.clamp(landmark.z*1.5,-.18,.18);
+  positions[i]=p;visual.joints[i].position.copy(p);visual.joints[i].visible=true;
+ });
+ visual.bones.forEach(({mesh,a,b})=>{
+  const pa=positions[a],pb=positions[b];
+  if(!pa||!pb){mesh.visible=false;return;}
+  const delta=new THREE.Vector3().subVectors(pb,pa),length=delta.length();
+  mesh.position.copy(pa).add(pb).multiplyScalar(.5);
+  mesh.scale.set(1,Math.max(length,.001),1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  mesh.visible=true;
+ });
+ const palmPoints=[positions[0],positions[5],positions[9],positions[13],positions[17]].filter(Boolean);
+ if(palmPoints.length===5){
+  const center=palmPoints.reduce((sum,p)=>sum.add(p.clone()),new THREE.Vector3()).multiplyScalar(.2);
+  visual.palm.position.copy(center);visual.palm.visible=true;
+ }else visual.palm.visible=false;
+}
+window.onTrackedHands=list=>{
  handVisible=!!list.length;
  $('#handStatus').textContent=handVisible?'MÃOS: '+list.length+(list.some(h=>h.pinch)?' · PINÇA':''):'MÃOS: NÃO DETECTADAS';
  if(!handVisible){handWorld=null;activePinch=false;hands.forEach(h=>h.group.visible=false);return;}
  const first=list[0];
- // Use index fingertip for precise pointing; palm is used only to place the visual hand.
- handWorld=screenPointToTable(first.indexTip || first.palm);
+ handWorld=screenPointToTable(first.indexTip||first.palm);
  activePinch=first.pinch;
  list.slice(0,2).forEach((data,i)=>{
   const visual=hands[i];visual.group.visible=$('#showHands').checked;
-  const p=screenPointToTable(data.palm);
-  if(p){visual.group.position.copy(p);visual.group.position.y=1.12;visual.group.rotation.y=(data.roll||0);}
-  data.fingerTips?.forEach((tip,j)=>{const fp=screenPointToTable(tip);if(fp){visual.fingers[j].position.x=(fp.x-(p?.x||0))*.28;visual.fingers[j].position.z=(fp.z-(p?.z||0))*.28;}});
+  if(visual.group.visible)updateHandSkeleton(visual,data);
  });
 };
-
 function closestObject(point){
  let best=null, distance=.48;
  for(const o of objects){const d=o.mesh.position.distanceTo(point);if(d<distance){distance=d;best=o;}}
