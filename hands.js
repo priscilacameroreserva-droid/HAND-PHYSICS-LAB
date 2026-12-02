@@ -12,9 +12,22 @@ export async function startHandTracking(video,onHands){
  let stream;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}});
- }catch(error){
-  if(error.name==='OverconstrainedError'||error.name==='NotFoundError')throw new Error('Câmera traseira não encontrada. Confira a permissão de câmera do Chrome.');
-  throw error;
+ }catch(firstError){
+  // Alguns aparelhos Android não aceitam "exact"; tenta ideal e confere se veio a câmera traseira.
+  if(firstError.name!=='OverconstrainedError'&&firstError.name!=='NotFoundError')throw firstError;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}});
+   const track=stream.getVideoTracks()[0];
+   const settings=track.getSettings?.()||{};
+   const devices=await navigator.mediaDevices.enumerateDevices();
+   const selected=devices.find(d=>d.kind==='videoinput'&&d.deviceId===settings.deviceId);
+   const label=(selected?.label||track.label||'').toLowerCase();
+   const rear=settings.facingMode==='environment'||/back|rear|traseir|environment|world/.test(label);
+   if(!rear){stream.getTracks().forEach(t=>t.stop());stream=null;throw new Error('O navegador não confirmou a câmera traseira. Selecione a câmera principal nas permissões do Chrome.');}
+  }catch(secondError){
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   throw secondError;
+  }
  }
  video.srcObject=stream;video.muted=true;video.playsInline=true;video.autoplay=true;
  video.style.transform='scaleX(-1)';video.style.objectFit='cover';
@@ -38,7 +51,7 @@ export async function startHandTracking(video,onHands){
     const thumb=smooth[4],index=smooth[8];
     const pinchDistance=Math.hypot(thumb.x-index.x,thumb.y-index.y, (thumb.z-index.z)*.65);
     const wasPinching=previous?.pinch||false;
-    const pinch=wasPinching?pinchDistance<.075:pinchDistance<.052;
+    const pinch=wasPinching?pinchDistance<.095:pinchDistance<.068;
     const palm={x:(smooth[0].x+smooth[5].x+smooth[9].x+smooth[13].x+smooth[17].x)/5,y:(smooth[0].y+smooth[5].y+smooth[9].y+smooth[13].y+smooth[17].y)/5,z:(smooth[0].z+smooth[5].z+smooth[9].z+smooth[13].z+smooth[17].z)/5};
     return {landmarks:smooth,palm,indexTip:smooth[8],pinch,pinchDistance,fingerTips:[smooth[4],smooth[8],smooth[12],smooth[16],smooth[20]],roll:Math.atan2(smooth[5].y-smooth[17].y,smooth[5].x-smooth[17].x)};
    });
