@@ -46,6 +46,7 @@ const objects=[];
 let held=null, activePinch=false, previousPinch=false, handWorld=null, handVisible=false;
 let tracking=null, vr=false, gyroEnabled=true, sensorActive=false;
 let deviceQuaternion=new THREE.Quaternion(), calibration=new THREE.Quaternion();
+const targetViewQuaternion=new THREE.Quaternion(), smoothedViewQuaternion=new THREE.Quaternion();
 let latestOrientation=null, orientationEvents=0;
 const baseQuaternion=new THREE.Quaternion();
 camera.lookAt(0,1.15,0);
@@ -180,6 +181,8 @@ function orientationHandler(e){
  if(!sensorActive){
   // Mantém a direção inicial da cena e passa a acompanhar os movimentos relativos.
   calibration.copy(baseQuaternion).multiply(deviceQuaternion.clone().invert());
+  targetViewQuaternion.copy(baseQuaternion);
+  smoothedViewQuaternion.copy(baseQuaternion);
   sensorActive=true;
   $('#gyroStatus').textContent='GIROSCÓPIO: ATIVO';
   $('#hint').textContent='Sensor ativo. Vire o celular devagar para olhar ao redor.';
@@ -189,11 +192,19 @@ window.addEventListener('deviceorientation',orientationHandler,true);
 window.addEventListener('deviceorientationabsolute',orientationHandler,true);
 function applyView(){
  camera.position.copy(basePosition);
- if(sensorActive && gyroEnabled) camera.quaternion.copy(calibration).multiply(deviceQuaternion);
- else { camera.quaternion.copy(baseQuaternion); }
+ if(sensorActive && gyroEnabled){
+  targetViewQuaternion.copy(calibration).multiply(deviceQuaternion);
+  // Suavização por slerp: reduz tremedeira sem criar atraso perceptível.
+  smoothedViewQuaternion.slerp(targetViewQuaternion,.22);
+  camera.quaternion.copy(smoothedViewQuaternion);
+ }else{
+  smoothedViewQuaternion.copy(baseQuaternion);
+  camera.quaternion.copy(baseQuaternion);
+ }
 }
 async function enableGyro(){
  gyroEnabled=true; sensorActive=false; orientationEvents=0;
+ targetViewQuaternion.copy(baseQuaternion);smoothedViewQuaternion.copy(baseQuaternion);
  try{
   if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
    const result=await DeviceOrientationEvent.requestPermission();
@@ -237,7 +248,7 @@ document.querySelectorAll('[data-spawn]').forEach(b=>b.addEventListener('click',
 $('#resetBtn').addEventListener('click',clearObjects);
 $('#settingsBtn').onclick=()=>$('#settings').classList.remove('hidden');
 $('#closeSettings').onclick=()=>$('#settings').classList.add('hidden');
-$('#gyroToggle').onchange=e=>{gyroEnabled=e.target.checked;if(!gyroEnabled){sensorActive=false;camera.quaternion.copy(baseQuaternion);$('#gyroStatus').textContent='GIROSCÓPIO: DESLIGADO';}else enableGyro();};
+$('#gyroToggle').onchange=e=>{gyroEnabled=e.target.checked;if(!gyroEnabled){sensorActive=false;targetViewQuaternion.copy(baseQuaternion);smoothedViewQuaternion.copy(baseQuaternion);camera.quaternion.copy(baseQuaternion);$('#gyroStatus').textContent='GIROSCÓPIO: DESLIGADO';}else enableGyro();};
 $('#showHands').onchange=e=>hands.forEach(h=>h.group.visible=handVisible&&e.target.checked);
 
 function render(){
