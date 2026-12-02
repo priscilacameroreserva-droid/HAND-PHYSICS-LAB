@@ -135,7 +135,7 @@ window.onTrackedHands=list=>{
  });
 };
 function closestObject(point){
- let best=null, distance=.48;
+ let best=null, distance=.82;
  for(const o of objects){const d=o.mesh.position.distanceTo(point);if(d<distance){distance=d;best=o;}}
  return best;
 }
@@ -174,8 +174,9 @@ function orientationHandler(e){
  const angle=THREE.MathUtils.degToRad(screen.orientation?.angle ?? window.orientation ?? 0);
  const euler=new THREE.Euler(beta,alpha,-gamma,'YXZ');
  deviceQuaternion.setFromEuler(euler);
- deviceQuaternion.multiply(qScreen.setFromAxisAngle(zee,-angle));
+ // Ordem correta do DeviceOrientationControls: câmera primeiro, rotação da tela depois.
  deviceQuaternion.multiply(qCamera.setFromAxisAngle(xAxis,-Math.PI/2));
+ deviceQuaternion.multiply(qScreen.setFromAxisAngle(zee,-angle));
  if(!sensorActive){
   // Mantém a direção inicial da cena e passa a acompanhar os movimentos relativos.
   calibration.copy(baseQuaternion).multiply(deviceQuaternion.clone().invert());
@@ -222,8 +223,15 @@ $('#gyroBtn')?.addEventListener('click',enableGyro);
 $('#vrBtn').addEventListener('click',async()=>{
  vr=!vr;document.body.classList.toggle('vr',vr);
  $('#vrBtn').textContent=vr?'SAIR DO VR':'◫ MODO VR';
- if(vr){await enableGyro();try{await screen.orientation?.lock?.('landscape');}catch{} $('#hint').textContent='VR ativo: duas lentes. O giroscópio deve acompanhar sua cabeça.';}
- else {try{screen.orientation?.unlock?.();}catch{}}
+ if(vr){
+  await enableGyro();
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();}catch{}
+  try{await screen.orientation?.lock?.('landscape');}catch{}
+  $('#hint').textContent='VR ativo: duas lentes lado a lado. Coloque o celular na horizontal e mova a cabeça devagar.';
+ }else{
+  try{screen.orientation?.unlock?.();}catch{}
+  try{if(document.fullscreenElement)await document.exitFullscreen?.();}catch{}
+ }
 });
 document.querySelectorAll('[data-spawn]').forEach(b=>b.addEventListener('click',()=>addObject(b.dataset.spawn)));
 $('#resetBtn').addEventListener('click',clearObjects);
