@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#07111d">
+  <title>Hand Physics Lab — Mobile VR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="hud">
+    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.1</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
+    <div class="hint" id="hint">Toque em INICIAR CÂMERA para controlar as mãos</div>
+    <div class="toolbar">
+      <button class="primary" id="cameraBtn">INICIAR CÂMERA</button>
+      <button id="vrBtn">◫ MODO VR</button>
+      <button id="resetBtn">↻</button>
+    </div>
+    <div class="objectbar"><button data-spawn="box">＋ Cubo</button><button data-spawn="ball">＋ Bola</button><button data-spawn="crate">＋ Caixa</button><button data-spawn="cone">＋ Cone</button></div>
+    <div class="status"><span id="cameraStatus">CÂMERA DESLIGADA</span><span id="handStatus">MÃOS: —</span></div>
+  </div>
+  <video id="camera" playsinline muted></video>
+  <canvas id="handDebug"></canvas>
+  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos virtuais</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Permita o acesso à câmera traseira. Faça pinça com o polegar e o indicador para agarrar objetos.</p></section>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
