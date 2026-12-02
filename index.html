@@ -1,29 +1,26 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#07111d">
-  <title>Hand Physics Lab — Mobile VR</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b16"><title>HAND PHYSICS LAB — VR Hand Tracking</title>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-  <div id="stage"></div>
-  <div class="vr-lenses" aria-hidden="true"><i></i><i></i></div>
-  <div id="hud">
-    <header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>MOBILE VR · BETA 0.3</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
-    <div class="hint" id="hint">Inicie a câmera traseira, ative o giroscópio e teste a pinça</div>
-    <div class="toolbar">
-      <button class="primary" id="cameraBtn">INICIAR CÂMERA</button>
-      <button id="gyroBtn">ATIVAR GIROSCÓPIO</button>
-      <button id="vrBtn">◫ MODO VR</button>
-      <button id="resetBtn">↻</button>
-    </div>
-    <div class="objectbar"><button data-spawn="cube">＋ Cubo</button><button data-spawn="sphere">＋ Bola</button><button data-spawn="crate">＋ Caixa</button><button data-spawn="cone">＋ Cone</button></div>
-    <div class="status"><span id="cameraStatus">CÂMERA DESLIGADA</span><span id="gyroStatus">GIROSCÓPIO: DESLIGADO</span><span id="handStatus">MÃOS: —</span></div>
-  </div>
-  <video id="camera" playsinline muted></video>
-  <section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar mãos 3D (esqueleto)</label><label><input type="checkbox" id="gyroToggle" checked> Ativar movimento do celular</label><p>Câmera traseira. Una polegar e indicador para agarrar; abra a mão para soltar. O modo VR ativa tela cheia, paisagem e duas imagens lado a lado. Teste primeiro sem o headset.</p></section>
-  <script type="module" src="game.js"></script>
-</body>
-</html>
+<div id="stage"></div><div class="vr-lenses" aria-hidden="true"><i></i><i></i></div>
+<div id="hud">
+<header><div class="brand"><span class="brand-mark">H</span><div><b>HAND PHYSICS LAB</b><small>VR BOX · HAND TRACKING LAB</small></div></div><button id="settingsBtn" aria-label="Configurações">⚙</button></header>
+<div class="hero"><span class="eyebrow">EXPERIÊNCIA INTERATIVA</span><h1>Suas mãos.<br><em>Seu laboratório.</em></h1><p>Capture, mova e solte objetos usando suas mãos.</p></div>
+<div class="hint" id="hint">Use a câmera traseira e permita o movimento do celular para começar.</div>
+<div class="toolbar">
+<button class="primary" id="cameraBtn">ATIVAR CÂMERA TRASEIRA</button>
+<button id="gyroBtn">ATIVAR GIROSCÓPIO</button>
+<button id="sixDofBtn">ATIVAR 6DOF</button>
+<button id="vrBtn">◫ ENTRAR NO VR</button>
+</div>
+<div class="objectbar"><button data-spawn="cube">＋ Cubo</button><button data-spawn="sphere">＋ Bola</button><button data-spawn="crate">＋ Caixa</button><button data-spawn="cone">＋ Cone</button><button id="resetBtn">↻ Reiniciar</button></div>
+<div class="status"><span id="cameraStatus">CÂMERA: DESLIGADA</span><span id="gyroStatus">GIRO: DESLIGADO</span><span id="handStatus">MÃOS: —</span><span id="dofStatus">6DOF: NÃO ATIVO</span></div>
+</div>
+<video id="camera" playsinline muted></video>
+<section id="settings" class="panel hidden"><div class="panel-head"><b>CONFIGURAÇÕES</b><button id="closeSettings">✕</button></div><label><input type="checkbox" id="showHands" checked> Mostrar esqueleto das mãos</label><label><input type="checkbox" id="gyroToggle" checked> Giroscópio</label><p>A câmera traseira não é espelhada. Una polegar e indicador para agarrar; abra para soltar. O botão 6DOF tenta iniciar rastreamento espacial WebXR quando o navegador e o aparelho oferecem suporte. O VR Box usa rotação do giroscópio.</p></section>
+<script type="module" src="game.js?v=4"></script>
+</body></html>
